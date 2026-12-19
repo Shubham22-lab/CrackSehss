@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('sehss-color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>SEHSS Study Routine Manager</title>
+  <meta name="description" content="Manage your daily School, PW Vidyapeeth, Sanskrit, SEHSS classes, DPP practice, and sleep schedule.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3.5 2"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">SEHSS</span>
+            <span class="brand-sub">Routine Manager</span>
+          </div>
+        </div>
+
+        <nav class="view-tabs-wrap" aria-label="Workspace views">
+          <div class="tablist" role="tablist" aria-label="Study routine views" id="main-tablist">
+            <button type="button" role="tab" id="tab-today" aria-selected="true" tabindex="0" data-view="today">Today</button>
+            <button type="button" role="tab" id="tab-weekly" aria-selected="false" tabindex="-1" data-view="weekly">Weekly</button>
+            <button type="button" role="tab" id="tab-backlog" aria-selected="false" tabindex="-1" data-view="backlog">Backlog <span class="tab-badge" id="backlog-tab-badge" hidden>0</span></button>
+            <button type="button" role="tab" id="tab-dpp" aria-selected="false" tabindex="-1" data-view="dpp">DPP &amp; Qs</button>
+            <button type="button" role="tab" id="tab-stats" aria-selected="false" tabindex="-1" data-view="stats">Stats</button>
+          </div>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="live-clock" id="live-clock" aria-live="off" title="Current local time">
+            <span class="clock-time" id="clock-time">--:--</span>
+            <span class="clock-meta" id="clock-meta">---</span>
+          </div>
+          <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light/dark theme" aria-label="Switch color theme">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="open-settings" title="Settings & backup" aria-label="Open settings and backup">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- TODAY VIEW -->
+      <div role="tabpanel" id="panel-today" aria-labelledby="tab-today" data-panel="today">
+        <div class="panel-inner">
+          <!-- Day selector bar -->
+          <section class="day-bar" aria-label="Select day of week">
+            <div class="day-pills" id="day-pills"></div>
+            <div class="day-context" id="day-context"></div>
+          </section>
+
+          <!-- Bento Hero -->
+          <section class="hero-grid" aria-label="Daily overview">
+            <article class="card now-card" id="now-card">
+              <!-- Populated by JS -->
+            </article>
+            <article class="card summary-card" id="summary-card">
+              <!-- Populated by JS -->
+            </article>
+          </section>
+
+          <!-- Conditional Switches Banner -->
+          <section class="switches-bar" id="switches-bar" aria-label="Conditional schedule toggles" hidden></section>
+
+          <!-- Carry-Over / Remaining Items Banner -->
+          <section class="carryover-banner" id="carryover-banner" aria-label="Pending carry-over items" hidden></section>
+
+          <!-- Timeline + Right Rail -->
+          <section class="today-workspace">
+            <div class="timeline-col">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title" id="timeline-heading">Timeline</h2>
+                  <p class="section-sub" id="timeline-subheading"></p>
+                </div>
+                <div class="timeline-controls">
+                  <label class="chip-toggle">
+                    <input type="checkbox" id="toggle-buffers" checked>
+                    <span>Buffers</span>
+                  </label>
+                  <button type="button" class="btn btn-secondary btn-sm" id="add-slot-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    Add slot
+                  </button>
+                </div>
+              </div>
+              <ol class="timeline-list" id="timeline-list"></ol>
+            </div>
+
+            <aside class="rail-col" aria-label="Focus tools and DPP queue">
+              <!-- Focus Timer -->
+              <section class="card timer-card" aria-labelledby="timer-heading">
+                <div class="card-head">
+                  <h3 id="timer-heading" class="card-title">Focus Timer</h3>
+                  <button type="button" class="icon-btn icon-btn-sm" id="sound-toggle" title="Toggle end-of-timer chime" aria-label="Toggle timer sound" aria-pressed="true">
+                    <svg class="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <svg class="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  </button>
+                </div>
+                <p class="timer-label" id="timer-label">Ready · Pick a preset or slot</p>
+                <div class="timer-ring-wrap">
+                  <svg class="timer-ring" viewBox="0 0 160 160" aria-hidden="true">
+                    <circle class="timer-track" cx="80" cy="80" r="70"/>
+                    <circle class="timer-progress" id="timer-progress" cx="80" cy="80" r="70" stroke-dasharray="439.82" stroke-dashoffset="0"/>
+                  </svg>
+                  <div class="timer-readout" id="timer-readout" aria-live="polite">25:00</div>
+                </div>
+                <div class="timer-presets" role="group" aria-label="Timer duration presets">
+                  <button type="button" class="preset-btn is-active" data-preset="25">25m</button>
+                  <button type="button" class="preset-btn" data-preset="50">50m</button>
+                  <button type="button" class="preset-btn" data-preset="90">90m</button>
+                  <button type="button" class="preset-btn" data-preset="15">15m</button>
+                </div>
+                <div class="timer-actions">
+                  <button type="button" class="btn btn-primary" id="timer-start-btn">Start</button>
+                  <button type="button" class="btn btn-secondary" id="timer-reset-btn">Reset</button>
+                </div>
+              </section>
+
+              <!-- Quick Backlog Queue -->
+              <section class="card backlog-rail-card" aria-labelledby="rail-backlog-heading">
+                <div class="card-head">
+                  <h3 id="rail-backlog-heading" class="card-title">Leftover / Backlog</h3>
+                  <button type="button" class="link-btn" id="jump-backlog-btn">Manage</button>
+                </div>
+                <ul class="quick-backlog-list" id="quick-backlog-list"></ul>
+              </section>
+
+              <!-- Quick DPP Queue -->
+              <section class="card dpp-rail-card" aria-labelledby="rail-dpp-heading">
+                <div class="card-head">
+                  <h3 id="rail-dpp-heading" class="card-title">Today's DPP &amp; Qs</h3>
+                  <button type="button" class="link-btn" id="jump-dpp-btn">View all</button>
+                </div>
+                <form class="quick-dpp-form" id="quick-dpp-form">
+                  <input type="text" id="quick-dpp-input" class="input input-sm" placeholder="Add DPP or topic..." aria-label="Quick add DPP or question practice item" required>
+                  <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                </form>
+                <ul class="quick-dpp-list" id="quick-dpp-list"></ul>
+              </section>
+
+              <!-- Notes from PDF -->
+              <details class="card notes-callout" id="pdf-notes-card">
+                <summary class="notes-callout-summary">
+                  <span>Notes from your PDF</span>
+                  <span class="badge badge-neutral">Wake 6:15 AM</span>
+                </summary>
+                <div class="notes-callout-body">
+                  <p>Imported directly from <code>Notes_261217_234429.pdf</code> (Mon–Sat). Sunday is left customizable for revision or backlog.</p>
+                  <ul>
+                    <li><strong>School Study (1:30–3:30 PM):</strong> handwritten note says <code>[3hr]</code>, clock duration is <strong>2h 00m</strong>.</li>
+                    <li><strong>Dinner (Thu–Sat, 7:30–8:00 PM):</strong> handwritten note says <code>[0.1hr]</code>, clock duration is <strong>30m</strong>.</li>
+                    <li><strong>Study day rollover:</strong> times from <code>12:00 AM–3:00 AM</code> belong to the active day's schedule.</li>
+                  </ul>
+                </div>
+              </details>
+            </aside>
+          </section>
+        </div>
+      </div>
+
+      <!-- WEEKLY VIEW -->
+      <div role="tabpanel" id="panel-weekly" aria-labelledby="tab-weekly" data-panel="weekly" hidden="until-found">
+        <div class="panel-inner">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Weekly Routine Overview</h2>
+              <p class="section-sub">Compare all 7 days side by side (6:15 AM to 3:00 AM). Click any day column to open it in Today view.</p>
+            </div>
+            <div class="legend-row" id="category-legend"></div>
+          </div>
+
+          <div class="weekly-scroll scroller" aria-label="Weekly schedule grid">
+            <div class="weekly-grid" id="weekly-grid"></div>
+          </div>
+
+          <section class="card table-card" aria-labelledby="templates-heading">
+            <div class="card-head">
+              <h3 id="templates-heading" class="card-title">Profile Comparison</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="profile-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Profile</th>
+                    <th scope="col">Days</th>
+                    <th scope="col">Fixed Commitments</th>
+                    <th scope="col">Conditional Rule</th>
+                    <th scope="col">Ends By</th>
+                    <th scope="col">Est. Sleep (6:15 AM)</th>
+                  </tr>
+                </thead>
+                <tbody id="profile-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- BACKLOG VIEW -->
+      <div role="tabpanel" id="panel-backlog" aria-labelledby="tab-backlog" data-panel="backlog" hidden="until-found">
+        <div class="panel-inner">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Backlog &amp; Carry-Over Queue</h2>
+              <p class="section-sub">Park anything unfinished from a busy day so you stay on schedule without losing sleep — then clear it in free buffers or on Sunday.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="open-backlog-modal">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Add leftover
+            </button>
+          </div>
+
+          <section class="dpp-stats-row" id="backlog-stats-row" aria-label="Backlog summary"></section>
+
+          <section class="card backlog-board">
+            <div class="dpp-filters">
+              <div class="filter-pills" id="backlog-filters" role="group" aria-label="Filter backlog items">
+                <button type="button" class="filter-pill is-active" data-filter="active">Active</button>
+                <button type="button" class="filter-pill" data-filter="today">Due Today</button>
+                <button type="button" class="filter-pill" data-filter="sun">Sunday Pool</button>
+                <button type="button" class="filter-pill" data-filter="done">Cleared</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="scan-missed-btn">Scan unfinished from yesterday</button>
+            </div>
+            <div id="backlog-list-container"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- DPP & QS VIEW -->
+      <div role="tabpanel" id="panel-dpp" aria-labelledby="tab-dpp" data-panel="dpp" hidden="until-found">
+        <div class="panel-inner">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">DPP &amp; Question Practice Tracker</h2>
+              <p class="section-sub">Track sheets, PYQs, and question targets alongside your daily practice slots.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="open-dpp-modal">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              New item
+            </button>
+          </div>
+
+          <section class="dpp-stats-row" id="dpp-stats-row" aria-label="DPP summary"></section>
+
+          <section class="card dpp-board">
+            <div class="dpp-filters">
+              <div class="filter-pills" id="dpp-status-filters" role="group" aria-label="Filter by status">
+                <button type="button" class="filter-pill is-active" data-status="all">All</button>
+                <button type="button" class="filter-pill" data-status="pending">Pending</button>
+                <button type="button" class="filter-pill" data-status="in_progress">In Progress</button>
+                <button type="button" class="filter-pill" data-status="done">Done</button>
+              </div>
+              <select id="dpp-subject-filter" class="select select-sm" aria-label="Filter by subject">
+                <option value="all">All subjects</option>
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="Maths">Maths</option>
+                <option value="Sanskrit">Sanskrit</option>
+                <option value="School">School</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+            <div id="dpp-list-container"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- STATS VIEW -->
+      <div role="tabpanel" id="panel-stats" aria-labelledby="tab-stats" data-panel="stats" hidden="until-found">
+        <div class="panel-inner">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Routine Balance &amp; Progress</h2>
+              <p class="section-sub">Calculated from your active schedule templates, conditional toggles, and daily check-offs.</p>
+            </div>
+          </div>
+
+          <div class="stats-kpis" id="stats-kpis"></div>
+
+          <div class="stats-grid">
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">Weekly Study Breakdown</h3>
+                <span class="badge badge-neutral" id="weekly-study-total">0h</span>
+              </div>
+              <div class="bar-chart" id="category-chart"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">Sleep Forecast vs 6:15 AM Wake-up</h3>
+                <span class="badge badge-neutral">Target: 6h+</span>
+              </div>
+              <div class="sleep-chart" id="sleep-chart"></div>
+              <p class="chart-footnote">Red bars indicate &lt; 5h sleep. Toggling off optional late-night Class 1 (Tue) or Class 3 (Thu–Sat) immediately improves sleep.</p>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="card-head">
+              <h3 class="card-title">14-Day Completion History</h3>
+              <span class="card-sub" id="streak-label">0 day streak</span>
+            </div>
+            <div class="heatmap-row" id="history-heatmap"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- SLOT EDIT / CREATE DIALOG -->
+  <dialog id="slot-dialog" closedby="any" aria-labelledby="slot-dialog-title">
+    <form method="dialog" class="dialog-form" id="slot-form">
+      <div class="dialog-head">
+        <h1 id="slot-dialog-title" class="dialog-title">Edit time slot</h1>
+        <button type="button" class="icon-btn icon-btn-sm" id="slot-dialog-close" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="slot-id">
+        <label class="field">
+          <span class="field-label">Title</span>
+          <input type="text" id="slot-title" class="input" required maxlength="80" autofocus placeholder="e.g., SEHSS Class 1 (Rec)">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Start time</span>
+            <input type="time" id="slot-start" class="input" required>
+          </label>
+          <label class="field">
+            <span class="field-label">End time</span>
+            <input type="time" id="slot-end" class="input" required>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Category</span>
+            <select id="slot-category" class="select">
+              <option value="school">School</option>
+              <option value="school-study">School Study</option>
+              <option value="vidyapeeth">PW Vidyapeeth</option>
+              <option value="sanskrit">Sanskrit</option>
+              <option value="sehss-live">SEHSS Live</option>
+              <option value="sehss-rec">SEHSS Recorded</option>
+              <option value="dpp">DPP &amp; Q Practice</option>
+              <option value="break">Chill / Coffee / Dinner / Buffer</option>
+              <option value="morning">Wake / Morning</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Tag (optional)</span>
+            <input type="text" id="slot-tag" class="input" maxlength="24" placeholder="Live, Rec, max">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Topic / Note (optional)</span>
+          <textarea id="slot-note" class="input textarea" rows="2" placeholder="Chapter, lecture, or reminder..."></textarea>
+        </label>
+        <label class="checkbox-field">
+          <input type="checkbox" id="slot-is-buffer">
+          <span>Treat as buffer / transition (can be hidden with "Buffers" toggle)</span>
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-danger-ghost" id="slot-delete-btn" hidden>Delete</button>
+        <div class="dialog-foot-right">
+          <button type="button" class="btn btn-secondary" id="slot-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" value="save">Save slot</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- BACKLOG / CARRY-OVER DIALOG -->
+  <dialog id="backlog-dialog" closedby="any" aria-labelledby="backlog-dialog-title">
+    <form method="dialog" class="dialog-form" id="backlog-form">
+      <div class="dialog-head">
+        <h1 id="backlog-dialog-title" class="dialog-title">Carry over unfinished work</h1>
+        <button type="button" class="icon-btn icon-btn-sm" id="backlog-dialog-close" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="backlog-id">
+        <input type="hidden" id="backlog-origin-date">
+        <label class="field">
+          <span class="field-label">What remained?</span>
+          <input type="text" id="backlog-title" class="input" required maxlength="100" autofocus placeholder="e.g., SEHSS Class 2 — last 35 min">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Category</span>
+            <select id="backlog-category" class="select">
+              <option value="sehss-rec">SEHSS Recorded</option>
+              <option value="sehss-live">SEHSS Live</option>
+              <option value="dpp">DPP &amp; Q Practice</option>
+              <option value="school-study">School Study</option>
+              <option value="vidyapeeth">PW Vidyapeeth</option>
+              <option value="sanskrit">Sanskrit</option>
+              <option value="school">School</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Remaining time (min)</span>
+            <input type="number" id="backlog-mins" class="input" min="5" max="600" step="5" value="30">
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Move to</span>
+            <select id="backlog-target-day" class="select">
+              <option value="any">Anytime Backlog</option>
+              <option value="sun">Sunday Backlog Pool</option>
+              <option value="mon">Monday</option>
+              <option value="tue">Tuesday</option>
+              <option value="wed">Wednesday</option>
+              <option value="thu">Thursday</option>
+              <option value="fri">Friday</option>
+              <option value="sat">Saturday</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Priority</span>
+            <select id="backlog-priority" class="select">
+              <option value="high">High (Catch up ASAP)</option>
+              <option value="normal" selected>Normal</option>
+              <option value="low">Low (Whenever free)</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Quick note / checkpoint (optional)</span>
+          <textarea id="backlog-note" class="input textarea" rows="2" placeholder="Timestamp in video (e.g. 52:10), or Qs left (e.g. Q11–Q20)..."></textarea>
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-danger-ghost" id="backlog-delete-btn" hidden>Delete</button>
+        <div class="dialog-foot-right">
+          <button type="button" class="btn btn-secondary" id="backlog-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" value="save">Save to backlog</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DPP EDIT / CREATE DIALOG -->
+  <dialog id="dpp-dialog" closedby="any" aria-labelledby="dpp-dialog-title">
+    <form method="dialog" class="dialog-form" id="dpp-form">
+      <div class="dialog-head">
+        <h1 id="dpp-dialog-title" class="dialog-title">Add DPP / Question Practice</h1>
+        <button type="button" class="icon-btn icon-btn-sm" id="dpp-dialog-close" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="dpp-id">
+        <label class="field">
+          <span class="field-label">Title / Sheet name</span>
+          <input type="text" id="dpp-title" class="input" required maxlength="100" autofocus placeholder="e.g., Electrostatics DPP-04">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Subject</span>
+            <select id="dpp-subject" class="select">
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Maths">Maths</option>
+              <option value="Sanskrit">Sanskrit</option>
+              <option value="School">School</option>
+              <option value="General">General</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Status</span>
+            <select id="dpp-status" class="select">
+              <option value="pending">Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Target Qs</span>
+            <input type="number" id="dpp-target" class="input" min="0" max="999" value="15">
+          </label>
+          <label class="field">
+            <span class="field-label">Solved Qs</span>
+            <input type="number" id="dpp-solved" class="input" min="0" max="999" value="0">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Assigned Day</span>
+          <select id="dpp-day" class="select">
+            <option value="all">Any / Daily</option>
+            <option value="mon">Monday</option>
+            <option value="tue">Tuesday</option>
+            <option value="wed">Wednesday</option>
+            <option value="thu">Thursday</option>
+            <option value="fri">Friday</option>
+            <option value="sat">Saturday</option>
+            <option value="sun">Sunday</option>
+          </select>
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-danger-ghost" id="dpp-delete-btn" hidden>Delete</button>
+        <div class="dialog-foot-right">
+          <button type="button" class="btn btn-secondary" id="dpp-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" value="save">Save item</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- SETTINGS & BACKUP DIALOG -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="dialog-form">
+      <div class="dialog-head">
+        <h1 id="settings-dialog-title" class="dialog-title">Settings &amp; Backup</h1>
+        <button type="button" class="icon-btn icon-btn-sm" id="settings-dialog-close" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <fieldset class="settings-group">
+          <legend class="field-label">Appearance</legend>
+          <div class="segmented" id="theme-segmented" role="radiogroup" aria-label="Color theme">
+            <label class="seg-option">
+              <input type="radio" name="theme-mode" value="system">
+              <span>System</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="theme-mode" value="light">
+              <span>Light</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="theme-mode" value="dark">
+              <span>Dark</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="settings-group">
+          <legend class="field-label">Wake-up Anchor</legend>
+          <div class="inline-setting">
+            <span>Daily wake-up time (used for sleep forecast)</span>
+            <input type="time" id="wakeup-input" class="input input-sm" value="06:15">
+          </div>
+        </fieldset>
+
+        <fieldset class="settings-group">
+          <legend class="field-label">Data &amp; Backup</legend>
+          <p class="field-hint">All data is stored locally in your browser. Export a JSON backup anytime.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="export-data-btn">Export JSON</button>
+            <label class="btn btn-secondary btn-sm file-btn">
+              Import JSON
+              <input type="file" id="import-data-input" accept="application/json" hidden>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="settings-group danger-zone">
+          <legend class="field-label">Reset</legend>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="reset-today-checks-btn">Clear today's checks</button>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="reset-defaults-btn">Reset to PDF defaults</button>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
